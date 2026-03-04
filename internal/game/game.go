@@ -20,20 +20,21 @@ func SpawnKana(m *model.Model) model.FallingKana {
 func InitialModel() *model.Model {
 	playWidth := 55
 	return &model.Model{
-		State:           model.StateMenu,
-		SelectedKana:    model.KanaTypeBoth,
-		DakutenEnabled:  true,
-		MenuCursor:      2,
-		MenuSection:     model.MenuSectionStart,
-		StartLevel:      1,
-		StartLives:      4,
-		FallingKanas:    []model.FallingKana{},
-		Correct:         0,
-		MaxFallHeight:   15,
-		PlayAreaWidth:   playWidth,
-		FallSpeed:       time.Millisecond * 700,
-		TimeAccumulated: 0,
-		Lives:           4,
+		State:            model.StateMenu,
+		SelectedKana:     model.KanaTypeBoth,
+		DakutenEnabled:   true,
+		BackspaceEnabled: false,
+		MenuCursor:       2,
+		MenuSection:      model.MenuSectionStart,
+		StartLevel:       1,
+		StartLives:       4,
+		FallingKanas:     []model.FallingKana{},
+		Correct:          0,
+		MaxFallHeight:    15,
+		PlayAreaWidth:    playWidth,
+		FallSpeed:        time.Millisecond * 700,
+		TimeAccumulated:  0,
+		Lives:            4,
 	}
 }
 

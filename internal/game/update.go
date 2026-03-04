@@ -1,10 +1,10 @@
 package game
 
 import (
-	"strings"
 	"time"
 
 	"gokana/internal/model"
+	"gokana/internal/validator"
 
 	tea "github.com/charmbracelet/bubbletea"
 )
@@ -67,6 +67,8 @@ func updateMenu(m *model.Model, msg tea.Msg) (*model.Model, tea.Cmd) {
 				}
 			case model.MenuSectionDakuten:
 				m.DakutenEnabled = !m.DakutenEnabled
+			case model.MenuSectionBackspace:
+				m.BackspaceEnabled = !m.BackspaceEnabled
 			case model.MenuSectionLevel:
 				m.StartLevel++
 				if m.StartLevel > 10 {
@@ -87,6 +89,8 @@ func updateMenu(m *model.Model, msg tea.Msg) (*model.Model, tea.Cmd) {
 				}
 			case model.MenuSectionDakuten:
 				m.DakutenEnabled = !m.DakutenEnabled
+			case model.MenuSectionBackspace:
+				m.BackspaceEnabled = !m.BackspaceEnabled
 			case model.MenuSectionLevel:
 				m.StartLevel--
 				if m.StartLevel < 1 {
@@ -124,6 +128,7 @@ func updateMenu(m *model.Model, msg tea.Msg) (*model.Model, tea.Cmd) {
 }
 
 func updatePlaying(m *model.Model, msg tea.Msg) (*model.Model, tea.Cmd) {
+	v := validator.New(m.BackspaceEnabled)
 	switch msg := msg.(type) {
 	case correctDelayMsg:
 		newFalling := []model.FallingKana{}
@@ -204,10 +209,7 @@ func updatePlaying(m *model.Model, msg tea.Msg) (*model.Model, tea.Cmd) {
 			return m, tea.Quit
 
 		case tea.KeyBackspace:
-			if m.GameOver {
-				return m, nil
-			}
-			if m.ShowingFeedback {
+			if m.GameOver || m.ShowingFeedback {
 				return m, nil
 			}
 			hasShowingCorrect := m.HasShowingCorrect()
@@ -218,16 +220,14 @@ func updatePlaying(m *model.Model, msg tea.Msg) (*model.Model, tea.Cmd) {
 				}
 				return m, nil
 			}
-			if len(m.Input) > 0 {
-				m.Input = m.Input[:len(m.Input)-1]
+			newInput, ok := v.HandleBackspace(m.Input)
+			if ok {
+				m.Input = newInput
 				m.Feedback = ""
 			}
 
 		case tea.KeyRunes:
-			if m.GameOver {
-				return m, nil
-			}
-			if m.ShowingFeedback {
+			if m.GameOver || m.ShowingFeedback {
 				return m, nil
 			}
 			hasShowingCorrect := m.HasShowingCorrect()
@@ -238,23 +238,15 @@ func updatePlaying(m *model.Model, msg tea.Msg) (*model.Model, tea.Cmd) {
 				}
 			}
 
-			m.Input += string(msg.Runes)
-			answer := strings.TrimSpace(strings.ToLower(m.Input))
-
-			matchedIndex := -1
-			isValidPrefix := false
-			for i, fk := range m.FallingKanas {
-				if answer == fk.Kana.Romaji {
-					matchedIndex = i
-					isValidPrefix = true
-					break
-				}
-				if strings.HasPrefix(fk.Kana.Romaji, answer) {
-					isValidPrefix = true
-				}
+			newInput := m.Input + string(msg.Runes)
+			var targets []string
+			for _, fk := range m.FallingKanas {
+				targets = append(targets, fk.Kana.Romaji)
 			}
 
+			matchedIndex := v.FindMatch(newInput, targets)
 			if matchedIndex != -1 {
+				m.Input = newInput
 				m.Total++
 				m.Correct++
 				m.FeedbackType = "correct"
@@ -272,12 +264,26 @@ func updatePlaying(m *model.Model, msg tea.Msg) (*model.Model, tea.Cmd) {
 					}
 				}
 				return m, correctDelay()
-			} else if !isValidPrefix {
+			}
+
+			if v.ShouldRejectInput(newInput, targets) {
+				m.FeedbackType = "wrong"
+				m.ShowingFeedback = true
+				m.Input = ""
+				return m, feedbackDelay()
+			}
+
+			result := v.ValidateInput(newInput, targets)
+			if result == validator.ResultValidPrefix || result == validator.ResultExactMatch {
+				m.Input = newInput
+				m.FeedbackType = ""
+			} else if !m.BackspaceEnabled {
 				m.FeedbackType = "wrong"
 				m.ShowingFeedback = true
 				m.Input = ""
 				return m, feedbackDelay()
 			} else {
+				m.Input = newInput
 				m.FeedbackType = ""
 			}
 		}

@@ -16,7 +16,8 @@ This entire repository was **vibecoded** - built through conversational AI-assis
 - 🎯 **Level-based gameplay** - Every 20 correct answers = new level with faster speed and more falling kana
 - ⭐ **Points system** - Earn 100 points per correct answer
 - 🎨 **Clean TUI** - Built with Bubble Tea and Lipgloss for a polished terminal experience
-- 📋 **Interactive menu** - Configure kana type, dakuten, starting level, and lives before playing
+- 📋 **Interactive menu** - Configure kana type, dakuten, backspace mode, starting level, and lives before playing
+- ⌫ **Backspace mode** - Choose strict mode (fail on wrong input) or lenient mode (correct mistakes with backspace)
 
 ## Installation
 
@@ -33,6 +34,9 @@ go build -o gokana
 The game starts with an interactive menu where you can configure:
 - **Character Set**: Hiragana, Katakana, or Both
 - **Dakuten**: Enable/disable voiced consonants (が, ざ, だ, ば, ぱ, etc.)
+- **Allow Backspace**: Enable/disable backspace correction during gameplay
+  - **ON (Lenient mode)**: Use backspace to correct mistakes before submitting
+  - **OFF (Strict mode)**: Wrong keystrokes immediately fail the current kana
 - **Starting Level**: 1-10
 - **Starting Lives**: 1-10
 
@@ -46,7 +50,7 @@ The game starts with an interactive menu where you can configure:
 ### Game Controls
 
 - **Type the romaji** for any falling kana
-- **Backspace** to correct mistakes
+- **Backspace** to correct mistakes (when enabled in settings)
 - **ESC or Ctrl+C** to quit
 
 ## How It Works
