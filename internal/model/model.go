@@ -16,6 +16,7 @@ type MenuSection int
 const (
 	MenuSectionKana MenuSection = iota
 	MenuSectionDakuten
+	MenuSectionBackspace
 	MenuSectionLevel
 	MenuSectionLives
 	MenuSectionStart
@@ -23,28 +24,29 @@ const (
 
 // Model represents the game state
 type Model struct {
-	State           GameState
-	SelectedKana    KanaType
-	DakutenEnabled  bool
-	MenuCursor      int
-	MenuSection     MenuSection
-	StartLevel      int
-	StartLives      int
-	FallingKanas    []FallingKana
-	Input           string
-	Feedback        string
-	FeedbackType    string
-	Correct         int
-	Total           int
-	LevelOffset     int
-	Lives           int
-	Quitting        bool
-	GameOver        bool
-	MaxFallHeight   int
-	PlayAreaWidth   int
-	ShowingFeedback bool
-	FallSpeed       time.Duration
-	TimeAccumulated time.Duration
+	State            GameState
+	SelectedKana     KanaType
+	DakutenEnabled   bool
+	BackspaceEnabled bool
+	MenuCursor       int
+	MenuSection      MenuSection
+	StartLevel       int
+	StartLives       int
+	FallingKanas     []FallingKana
+	Input            string
+	Feedback         string
+	FeedbackType     string
+	Correct          int
+	Total            int
+	LevelOffset      int
+	Lives            int
+	Quitting         bool
+	GameOver         bool
+	MaxFallHeight    int
+	PlayAreaWidth    int
+	ShowingFeedback  bool
+	FallSpeed        time.Duration
+	TimeAccumulated  time.Duration
 }
 
 // GetLevel returns the current level based on correct answers and starting level offset

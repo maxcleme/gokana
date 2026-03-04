@@ -113,6 +113,31 @@ func viewMenu(m *model.Model) string {
 	}
 	s.WriteString("\n\n")
 
+	// Backspace Selection
+	backspaceHeader := "Allow Backspace:"
+	if m.MenuSection == model.MenuSectionBackspace {
+		s.WriteString(activeSectionStyle.Render("▸ " + backspaceHeader))
+		s.WriteString("  ")
+		if m.BackspaceEnabled {
+			s.WriteString(activeValueStyle.Render("< ON >"))
+			s.WriteString("  " + dimStyle.Render("correct mistakes"))
+		} else {
+			s.WriteString(activeValueStyle.Render("< OFF >"))
+			s.WriteString("  " + dimStyle.Render("fail on wrong input"))
+		}
+	} else {
+		s.WriteString(sectionStyle.Render("  " + backspaceHeader))
+		s.WriteString("  ")
+		if m.BackspaceEnabled {
+			s.WriteString(valueStyle.Render("ON"))
+			s.WriteString("  " + dimStyle.Render("correct mistakes"))
+		} else {
+			s.WriteString(valueStyle.Render("OFF"))
+			s.WriteString("  " + dimStyle.Render("fail on wrong input"))
+		}
+	}
+	s.WriteString("\n\n")
+
 	// Level Selection
 	levelHeader := "Starting Level:"
 	if m.MenuSection == model.MenuSectionLevel {
